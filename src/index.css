@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-black text-white font-sans antialiased selection:bg-white selection:text-black;
+  }
+}
+
+@theme inline {
+  --animate-star-btn: star-btn calc(var(--duration)*1s) linear infinite;
+}
+
+@keyframes star-btn {
+  0% {
+    offset-distance: 0%;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom rotate utility for SVG gauge */
+.-rotate-135 {
+  transform: rotate(-135deg);
+}
+
+/* Gold Shimmer Text Animation (Silky Smooth) */
+@keyframes gold-sweep {
+  0% {
+    background-position: -250% 0;
+  }
+  50% {
+    background-position: 50% 0;
+  }
+  100% {
+    background-position: 250% 0;
+  }
+}
+
+.gold-shimmer-title {
+  background: linear-gradient(
+    90deg, 
+    #ffffff 0%, 
+    #f3f3f3 30%, 
+    #ffe875 48%, 
+    #ffffff 50%, 
+    #ffe875 52%, 
+    #f3f3f3 70%, 
+    #ffffff 100%
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gold-sweep 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transition: all 0.5s ease-out;
+  will-change: background-position;
+}
+
+.gold-shimmer-title:hover {
+  animation: gold-sweep 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Ghost Emblem Breathing Aura Animation */
+@keyframes ghost-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.3));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(255, 215, 0, 0.8));
+    transform: scale(1.05);
+  }
+}
+
+.ghost-emblem-aura {
+  animation: ghost-pulse 4s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+/* Brand Text Metallic Flare on Hover */
+.brand-text-flare {
+  transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .brand-text-flare {
+  text-shadow: 0 0 20px rgba(255, 215, 0, 0.7), 0 0 35px rgba(255, 255, 255, 0.5);
+  color: #fff9e6;
+  letter-spacing: 0.38em;
+}
+
+/* Hero Section Kinetic Fade Up Animation (Silky Smooth) */
+@keyframes hero-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-hero-fade {
+  animation: hero-fade-up 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+.animate-hero-fade-delayed {
+  animation: hero-fade-up 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+
+/* Scroll Reveal Utility Classes (Hypercar Smoothness) */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(32px);
+  filter: blur(8px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, filter;
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Delay modifiers for staggered scroll reveal */
+.reveal-delay-100 { transition-delay: 100ms; }
+.reveal-delay-200 { transition-delay: 200ms; }
+.reveal-delay-300 { transition-delay: 300ms; }
+.reveal-delay-400 { transition-delay: 400ms; }
+
+/* Glowing Gold Line Separator Hover Effect */
+.gold-glow-line {
+  background: linear-gradient(90deg, transparent, #ffd700, transparent);
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s ease;
+}
+
+/* Ultra Luxury Card Hover Glow */
+.hyper-card-hover {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+.hyper-card-hover:hover {
+  transform: translateY(-6px) scale(1.01);
+  border-color: rgba(255, 215, 0, 0.4);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 215, 0, 0.15);
+}
+
+/* Infinite Continuous Marquee Animation */
+@keyframes marquee-slide {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-slide 38s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-track:hover {
+  animation-play-state: paused;
+}
