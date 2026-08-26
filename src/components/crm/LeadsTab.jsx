@@ -3,8 +3,9 @@ import {
     Calendar, Phone, Mail, MessageSquare, Car, Clock, 
     Search, Filter, LayoutGrid, List, User, X, 
     ChevronRight, Sparkles, ExternalLink, FileText, Check, AlertCircle, ArrowUpRight,
-    DollarSign, Lock, AlertTriangle, GripVertical
+    DollarSign, Lock, AlertTriangle, GripVertical, Download
 } from 'lucide-react';
+import { exportToCSV } from '../../utils/exportUtils';
 
 export default function LeadsTab({ bookings, loading, error, getStatusBadge, handleStatusChange, setBookings }) {
     const [searchTerm, setSearchTerm] = useState('');
@@ -198,6 +199,23 @@ export default function LeadsTab({ bookings, loading, error, getStatusBadge, han
         return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     };
 
+    const handleExportLeadsCSV = () => {
+        const targetData = viewMode === 'table' ? tableFilteredBookings : searchFilteredBookings;
+        const headers = [
+            { key: 'id', label: 'Mã Số Lead' },
+            { key: 'customer_name', label: 'Tên Khách Hàng VIP' },
+            { key: 'customer_email', label: 'Email' },
+            { key: 'phone_number', label: 'Số Điện Thoại' },
+            { key: 'car_id', label: 'Mẫu Siêu Xe Mơ Ước' },
+            { key: 'location', label: 'Showroom Đăng Ký' },
+            { key: 'status', label: 'Trạng Thái Xử Lý' },
+            { key: 'booking_date', label: 'Ngày Hẹn Xem Xe' },
+            { key: 'notes', label: 'Ghi Chú Yêu Cầu Special' },
+            { key: 'created_at', label: 'Thời Gian Khởi Tạo' }
+        ];
+        exportToCSV(`danh_sach_vip_leads_koenigsegg_${new Date().toISOString().split('T')[0]}.csv`, targetData, headers);
+    };
+
     return (
         <div className="space-y-6">
             {/* Header & Controls */}
@@ -213,6 +231,16 @@ export default function LeadsTab({ bookings, loading, error, getStatusBadge, han
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
+                    {/* Export CSV Button */}
+                    <button
+                        onClick={handleExportLeadsCSV}
+                        className="flex items-center gap-2 px-3.5 py-2 bg-neutral-900 border border-white/10 text-neutral-300 hover:text-yellow-400 hover:border-yellow-500/30 text-xs rounded-xl transition-all cursor-pointer shadow-sm"
+                        title="Xuất thông tin VIP Leads ra file CSV"
+                    >
+                        <Download size={14} className="text-yellow-500" />
+                        <span>Xuất CSV Leads</span>
+                    </button>
+
                     {/* Search box */}
                     <div className="relative">
                         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
@@ -424,7 +452,7 @@ export default function LeadsTab({ bookings, loading, error, getStatusBadge, han
                                                     <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-neutral-500">
                                                         <div className="flex items-center gap-1 font-mono">
                                                             <Clock size={10} />
-                                                            <span>{new Date(lead.created_at).toLocaleDateString('vi-VN')}</span>
+                                                            <span>{lead.created_at ? new Date(lead.created_at).toLocaleDateString('vi-VN') : 'Mới tạo'}</span>
                                                         </div>
 
                                                         {isLocked ? (
@@ -573,11 +601,11 @@ export default function LeadsTab({ bookings, loading, error, getStatusBadge, han
                                                     <div className="flex flex-col gap-1 text-neutral-400 text-xs font-mono">
                                                         <div className="flex items-center gap-1.5">
                                                             <Calendar size={12} />
-                                                            {new Date(b.created_at).toLocaleDateString('vi-VN')}
+                                                            {b.created_at ? new Date(b.created_at).toLocaleDateString('vi-VN') : 'Hôm nay'}
                                                         </div>
                                                         <div className="flex items-center gap-1.5">
                                                             <Clock size={12} />
-                                                            {new Date(b.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
+                                                            {b.created_at ? new Date(b.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '--:--'}
                                                         </div>
                                                     </div>
                                                 </td>

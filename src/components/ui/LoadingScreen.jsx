@@ -74,15 +74,6 @@ export default function LoadingScreen({ onComplete }) {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,215,0,0.08)_0%,transparent_70%)] pointer-events-none" />
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
 
-      {/* Skip Button */}
-      <button
-        onClick={handleSkip}
-        className="absolute top-8 right-8 flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-900/80 border border-neutral-800 hover:border-yellow-500/50 text-neutral-400 hover:text-yellow-400 text-xs font-mono tracking-widest uppercase transition-all duration-300 backdrop-blur-md cursor-pointer group"
-      >
-        <span>Skip Intro</span>
-        <FastForward size={13} className="group-hover:translate-x-0.5 transition-transform" />
-      </button>
-
       {/* Main Tachometer Container */}
       <div className="relative flex flex-col items-center justify-center">
         {/* Tachometer Arc SVG */}

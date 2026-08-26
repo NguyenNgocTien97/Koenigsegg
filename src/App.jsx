@@ -9,6 +9,8 @@ import AddCar from './pages/AddCar';
 import EditCar from './pages/EditCar';
 import CarDetail from './pages/CarDetail';
 import Crm from './pages/Crm';
+import AdminDashboard from './pages/AdminDashboard';
+import DifyChatWidget from './components/chat/DifyChatWidget';
 import './App.css';
 
 function ScrollToTop() {
@@ -30,6 +32,7 @@ function App() {
       <Header />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/booking" element={<Booking />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="/admin/add-car" element={<AddCar />} />
@@ -38,6 +41,7 @@ function App() {
         <Route path="/megacars/:id" element={<CarDetail />} />
       </Routes>
       <Footer />
+      <DifyChatWidget />
     </BrowserRouter>
   );
 }

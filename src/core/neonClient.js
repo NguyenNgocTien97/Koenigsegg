@@ -97,6 +97,11 @@ export async function createBooking(fullName, email, phoneNumber, preferredDate,
     }
 }
 
+export async function syncBookingToNeon(payload) {
+    const { customer_name, customer_email, phone_number, booking_date, notes, car_id } = payload;
+    return await createBooking(customer_name, customer_email, phone_number, booking_date, notes, car_id);
+}
+
 // --- 3. AUTHENTICATION (NEON DB) ---
 const AUTH_KEY = 'koenigsegg_user_session';
 

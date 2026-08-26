@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { getBookings, updateBookingStatus, getCurrentUser, signOutUser } from '../core/neonClient';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Calendar, Phone, Mail, MessageSquare, Car, Clock, CheckCircle, XCircle, AlertCircle, LayoutDashboard, Users, BarChart2, Settings, FileText, Briefcase, PieChart, Flame, PhoneCall, Filter, RefreshCw, DollarSign, Lock, X, Check, RotateCcw, Sliders, Globe, Sparkles, LogOut, ExternalLink } from 'lucide-react';
@@ -6,12 +6,13 @@ import StatCard from '../components/ui/StatCard';
 import InsightBanner from '../components/ui/InsightBanner';
 import TrendChart from '../components/ui/TrendChart';
 
-// Import New CRM Tabs
+// Import New CRM Tabs & Components
 import HomeTab from '../components/crm/HomeTab';
 import LeadsTab from '../components/crm/LeadsTab';
 import ReportsTab from '../components/crm/ReportsTab';
 import HrTab from '../components/crm/HrTab';
 import CarsTab from '../components/crm/CarsTab';
+import GoldToast from '../components/crm/GoldToast';
 
 export default function Crm() {
     const [activeTab, setActiveTab] = useState('home'); // 'home' | 'ceo' | 'leads' | 'cars' | 'reports' | 'hr'
@@ -19,6 +20,10 @@ export default function Crm() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     
+    // Toast Notification state
+    const [toastData, setToastData] = useState({ show: false, title: '', message: '', time: '' });
+    const prevBookingsCountRef = useRef(0);
+
     // Interactive Filter & Time Range States
     const [dateRange, setDateRange] = useState('Hôm nay'); // 'Hôm nay' | '7 ngày' | 'Tháng này'
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -37,6 +42,30 @@ export default function Crm() {
             return;
         }
         loadData();
+
+        // Setup 15s polling for new VIP leads
+        const interval = setInterval(async () => {
+            try {
+                const latestBookings = await getBookings();
+                if (latestBookings && latestBookings.length > prevBookingsCountRef.current && prevBookingsCountRef.current > 0) {
+                    const newLead = latestBookings[0];
+                    setToastData({
+                        show: true,
+                        title: 'VIP LEAD MỚI ĐĂNG KÝ',
+                        message: `${newLead.customer_name || 'Khách hàng VIP'} vừa đăng ký trải nghiệm ${newLead.car_id || 'Koenigsegg'}!`,
+                        time: 'Vừa xong'
+                    });
+                }
+                if (latestBookings) {
+                    prevBookingsCountRef.current = latestBookings.length;
+                    setBookings(latestBookings);
+                }
+            } catch (e) {
+                console.error('Polling error:', e);
+            }
+        }, 15000);
+
+        return () => clearInterval(interval);
     }, [navigate, location]);
 
     const handleLogout = () => {
@@ -48,7 +77,10 @@ export default function Crm() {
         setLoading(true);
         try {
             const data = await getBookings();
-            setBookings(data);
+            if (data) {
+                prevBookingsCountRef.current = data.length;
+            }
+            setBookings(data || []);
         } catch (err) {
             setError(err.message || 'Failed to load bookings.');
         } finally {
@@ -447,6 +479,19 @@ export default function Crm() {
                     </div>
                 </div>
             )}
+
+            {/* Gold Toast Notification */}
+            <GoldToast 
+                show={toastData.show}
+                title={toastData.title}
+                message={toastData.message}
+                time={toastData.time}
+                onClose={() => setToastData(prev => ({ ...prev, show: false }))}
+                onAction={() => {
+                    setActiveTab('leads');
+                    setToastData(prev => ({ ...prev, show: false }));
+                }}
+            />
         </div>
     );
 }

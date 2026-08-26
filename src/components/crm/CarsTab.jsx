@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { fetchCars, insertCar, updateCar, deleteCar } from '../../core/neonClient';
-import { Car, Plus, Search, Edit, Trash2, X, Check, Upload, RefreshCw, DollarSign, Layers, Tag, Calendar, ShieldCheck, Sparkles, Filter } from 'lucide-react';
+import { Car, Plus, Search, Edit, Trash2, X, Check, Upload, RefreshCw, DollarSign, Layers, Tag, Calendar, ShieldCheck, Sparkles, Filter, Download } from 'lucide-react';
+import { exportToCSV } from '../../utils/exportUtils';
 
 export default function CarsTab() {
     const [cars, setCars] = useState([]);
@@ -9,6 +10,7 @@ export default function CarsTab() {
     const [success, setSuccess] = useState('');
     
     const [searchTerm, setSearchTerm] = useState('');
+    const [stockFilter, setStockFilter] = useState('all'); // 'all' | 'in_stock' | 'out_of_stock'
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingCarId, setEditingCarId] = useState(null);
     const [submitting, setSubmitting] = useState(false);
@@ -154,14 +156,34 @@ export default function CarsTab() {
         }
     };
 
+    const handleExportCarsCSV = () => {
+        const headers = [
+            { key: 'id', label: 'ID Mẫu Xe' },
+            { key: 'model', label: 'Mẫu Siêu Xe' },
+            { key: 'year', label: 'Năm Sản Xuất' },
+            { key: 'engine', label: 'Động Cơ' },
+            { key: 'color', label: 'Màu Sắc' },
+            { key: 'price', label: 'Giá Niêm Yết (USD)' },
+            { key: 'stock', label: 'Số Lượng Tồn Kho' },
+            { key: 'description', label: 'Mô Tả Sản Phẩm' }
+        ];
+        exportToCSV('danh_sach_kho_sieu_xe_koenigsegg.csv', filteredCars, headers);
+    };
+
     const filteredCars = cars.filter(car => {
         const term = searchTerm.toLowerCase();
-        return (
+        const matchesTerm = (
             car.model?.toLowerCase().includes(term) ||
             car.color?.toLowerCase().includes(term) ||
             car.engine?.toLowerCase().includes(term) ||
             String(car.year || '').includes(term)
         );
+
+        if (!matchesTerm) return false;
+
+        if (stockFilter === 'in_stock') return (car.stock || 0) > 0;
+        if (stockFilter === 'out_of_stock') return (car.stock || 0) <= 0;
+        return true;
     });
 
     const totalStock = cars.reduce((acc, car) => acc + (car.stock || 0), 0);
@@ -179,6 +201,15 @@ export default function CarsTab() {
                 </div>
                 
                 <div className="flex flex-wrap items-center gap-3">
+                    <button 
+                        onClick={handleExportCarsCSV}
+                        className="flex items-center gap-2 px-4 py-2 bg-neutral-900 border border-white/10 rounded-xl text-sm text-neutral-300 hover:bg-white/5 hover:text-white transition-colors cursor-pointer"
+                        title="Xuất danh sách kho xe ra file CSV"
+                    >
+                        <Download size={14} className="text-yellow-500" />
+                        <span>Xuất CSV Kho</span>
+                    </button>
+
                     <button 
                         onClick={loadCars}
                         className="flex items-center gap-2 px-4 py-2 bg-neutral-900 border border-white/10 rounded-xl text-sm text-neutral-300 hover:bg-white/5 hover:text-white transition-colors cursor-pointer"
@@ -250,20 +281,43 @@ export default function CarsTab() {
 
             {/* Filter and Search Bar */}
             <div className="bg-neutral-950 border border-white/10 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-                <div className="relative w-full md:w-96">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" size={16} />
-                    <input 
-                        type="text"
-                        placeholder="Tìm kiếm mẫu xe, màu sắc, động cơ..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-neutral-900 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-yellow-500/50"
-                    />
-                    {searchTerm && (
-                        <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white">
-                            <X size={14} />
+                <div className="flex flex-col md:flex-row items-center gap-3 w-full md:w-auto">
+                    <div className="relative w-full md:w-80">
+                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" size={16} />
+                        <input 
+                            type="text"
+                            placeholder="Tìm kiếm mẫu xe, màu sắc, động cơ..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full bg-neutral-900 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-yellow-500/50"
+                        />
+                        {searchTerm && (
+                            <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white">
+                                <X size={14} />
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="flex items-center gap-2 bg-neutral-900 border border-white/10 rounded-xl p-1 text-xs w-full md:w-auto">
+                        <button
+                            onClick={() => setStockFilter('all')}
+                            className={`px-3 py-1.5 rounded-lg transition-all ${stockFilter === 'all' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 font-semibold' : 'text-neutral-400 hover:text-white'}`}
+                        >
+                            Tất Cả Kho
                         </button>
-                    )}
+                        <button
+                            onClick={() => setStockFilter('in_stock')}
+                            className={`px-3 py-1.5 rounded-lg transition-all ${stockFilter === 'in_stock' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold' : 'text-neutral-400 hover:text-white'}`}
+                        >
+                            Còn Hàng
+                        </button>
+                        <button
+                            onClick={() => setStockFilter('out_of_stock')}
+                            className={`px-3 py-1.5 rounded-lg transition-all ${stockFilter === 'out_of_stock' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30 font-semibold' : 'text-neutral-400 hover:text-white'}`}
+                        >
+                            Hết Hàng
+                        </button>
+                    </div>
                 </div>
 
                 <div className="text-xs text-neutral-400 font-medium">

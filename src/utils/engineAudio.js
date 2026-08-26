@@ -124,3 +124,20 @@ export function stopEngineSound() {
         isPlaying = false;
     }
 }
+
+export function playEngineRevBurst() {
+    try {
+        startEngineSound(90);
+        setTimeout(() => {
+            revEngine(480);
+        }, 150);
+        setTimeout(() => {
+            idleEngine(90);
+        }, 900);
+        setTimeout(() => {
+            stopEngineSound();
+        }, 1800);
+    } catch (e) {
+        console.error('Rev burst error:', e);
+    }
+}

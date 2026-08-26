@@ -5,6 +5,7 @@ import {
     Star, ShieldCheck, MessageSquare, RefreshCw
 } from 'lucide-react';
 import { fetchReviews } from '../../core/neonClient';
+import { exportToCSV } from '../../utils/exportUtils';
 
 export default function ReportsTab() {
     const [timeRange, setTimeRange] = useState('year'); // '30days' | 'quarter' | 'year' | 'all'
@@ -62,6 +63,15 @@ export default function ReportsTab() {
         window.print();
     };
 
+    const handleExportReportCSV = () => {
+        const headers = [
+            { key: 'month', label: 'Thời Gian' },
+            { key: 'revenue', label: 'Doanh Số (Triệu USD)' },
+            { key: 'deals', label: 'Số Đơn Hàng Thành Công' }
+        ];
+        exportToCSV(`bao_cao_doanh_so_koenigsegg_${timeRange}.csv`, MONTHLY_TREND, headers);
+    };
+
     return (
         <div className="space-y-8 print:p-0 print:space-y-4">
             {/* Header Controls & Time Range Selector */}
@@ -99,13 +109,23 @@ export default function ReportsTab() {
                         ))}
                     </div>
 
+                    {/* Export CSV Button */}
+                    <button 
+                        onClick={handleExportReportCSV}
+                        className="flex items-center gap-2 px-3.5 py-2.5 bg-neutral-900 border border-white/10 text-neutral-300 hover:text-white hover:bg-white/5 text-xs rounded-xl transition-all cursor-pointer shadow-sm"
+                        title="Xuất báo cáo doanh số ra file CSV"
+                    >
+                        <Download size={15} className="text-yellow-500" />
+                        <span>Xuất CSV Doanh Số</span>
+                    </button>
+
                     {/* Export PDF Button */}
                     <button 
                         onClick={handleExportPDF}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-black font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg hover:shadow-yellow-500/20"
+                        className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-black font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg hover:shadow-yellow-500/20 cursor-pointer"
                     >
                         <Download size={15} />
-                        <span>Xuất Báo Cáo PDF</span>
+                        <span>In Báo Cáo PDF</span>
                     </button>
                 </div>
             </div>
